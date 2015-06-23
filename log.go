@@ -30,6 +30,10 @@ type Logger interface {
 	FormatMessage(Severity, *CallerInfo, string, ...interface{}) string
 }
 
+type CustomFormatter interface {
+	FormatMessageCustom(sev Severity, data interface{}, ci *CallerInfo, format string, a ...interface{}) string
+}
+
 // Config represents a configuration of an individual logger.
 type Config struct {
 	// Name is a logger's identificator used to instantiate a proper logger type
@@ -80,6 +84,14 @@ func Infof(format string, args ...interface{}) {
 	}
 }
 
+// InfofCustom logs to the INFO log. If the logger is configured for it, it
+// will also log the information in custom.
+func InfofCustom(format string, custom interface{}, args ...interface{}) {
+	for _, logger := range loggers {
+		writeMessageCustom(logger, 1, SeverityInfo, custom, format, args...)
+	}
+}
+
 // Warningf logs to the WARN and INFO logs.
 func Warningf(format string, args ...interface{}) {
 	for _, logger := range loggers {
@@ -98,6 +110,19 @@ func writeMessage(logger Logger, callDepth int, sev Severity, format string, arg
 	caller := getCallerInfo(callDepth + 1)
 	if w := logger.Writer(sev); w != nil {
 		message := logger.FormatMessage(sev, caller, format, args...)
+		io.WriteString(w, message)
+	}
+}
+
+func writeMessageCustom(logger Logger, callDepth int, sev Severity, custom interface{}, format string, args ...interface{}) {
+	caller := getCallerInfo(callDepth + 1)
+	if w := logger.Writer(sev); w != nil {
+		var message string
+		if customFmt, ok := logger.(CustomFormatter); ok {
+			message = customFmt.FormatMessageCustom(sev, custom, caller, format, args...)
+		} else {
+			message = logger.FormatMessage(sev, caller, format, args...)
+		}
 		io.WriteString(w, message)
 	}
 }
