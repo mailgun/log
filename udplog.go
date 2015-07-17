@@ -49,7 +49,7 @@ func NewUDPLogger(conf Config) (Logger, error) {
 	return &udpLogger{&writerLogger{sev, conn}}, nil
 }
 
-func (l *udpLogger) FormatMessage(sev Severity, caller *CallerInfo, format string, args ...interface{}) string {
+func (*udpLogger) FormatMessage(sev Severity, caller *CallerInfo, format string, args ...interface{}) string {
 	rec := &udpLogRecord{
 		AppName:   appname,
 		HostName:  hostname,
@@ -66,5 +66,13 @@ func (l *udpLogger) FormatMessage(sev Severity, caller *CallerInfo, format strin
 		return ""
 	}
 
+	return fmt.Sprintf("%s:%s", DefaultCategory, dump)
+}
+
+func (*udpLogger) FormatMessageCustom(sev Severity, data interface{}, ci *CallerInfo, format string, a ...interface{}) string {
+	dump, err := json.Marshal(data)
+	if err != nil {
+		return ""
+	}
 	return fmt.Sprintf("%s:%s", DefaultCategory, dump)
 }
