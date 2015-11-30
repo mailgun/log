@@ -13,9 +13,10 @@ var gl grouplogger
 
 // Supported log types.
 const (
-	Console = "console"
-	Syslog  = "syslog"
-	UDPLog  = "udplog"
+	Console     = "console"
+	JsonConsole = "json_console"
+	Syslog      = "syslog"
+	UDPLog      = "udplog"
 )
 
 // Logger is an interface that should be implemented by all loggers wishing to participate
@@ -75,6 +76,8 @@ func NewLogger(config Config) (Logger, error) {
 	switch config.Name {
 	case Console:
 		return NewConsoleLogger(config)
+	case JsonConsole:
+		return NewJsonConsoleLogger(config)
 	case Syslog:
 		return NewSysLogger(config)
 	case UDPLog:
